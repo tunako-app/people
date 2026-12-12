@@ -30,7 +30,7 @@ You need the platform checkout next to this repository (`../platform`) with its 
 ```sh
 cd ../platform && npm ci && npm run build && npm run stack:services && npm run seed
 cd ../people
-npm install --install-links   # the @tunako/* packages are local links until they are on npm
+npm install
 npm run build
 npm start                      # http://localhost:5113 (needs Tunako ID on :5100 to sign in)
 npm test                       # integration tests against the running services
