@@ -7,16 +7,40 @@
 
 **Simple HR.** Tunako People is one of the sixteen apps of [Tunako](https://tunako-app.github.io/landing/), a suite of business apps with one account, one look, and links between the apps instead of copies, made by the team behind [Invoicerr](https://invoicerr.app).
 
-> [!NOTE]
-> Tunako People is planned. There is no code to run yet, and nothing here is a promise of a date.
+## What works now
 
-## What it will do
+The MVP of the spec, against `openapi/people.yaml` of the platform:
 
-- The company directory
-- Arrivals and departures, with the accounts they open and close
-- Time off requests and balances
+- Employee records (draft, validated, active, left), sections with a visibility level checked through OpenFGA, guests with an end date and a sponsor, photo, CSV export.
+- Arrivals: validation publishes `people.employee.joined`; the tracking board is fed by every app's `*.lifecycle.reported`, with retry; arrival checklists from job templates; contract and folder references; probation reviews.
+- Departures: scheduled, and immediate (HR or admin, typed name, logged, announced in the To do list of the team, the admins and the director); departure checklist, secrets to renew, equipment and closing.
+- Teams (a tree, several per person), sites, French public holidays (computed), leave types and accrual rules (France delivered, generic otherwise), requests with preview, approval and refusal, balances and movements, team calendar with alerts.
+- Entra and CSV import with reconcile (by source id, email, then name), no duplicates when run again.
+- Roles (HR, DPO, director), visibility settings, access log, `/api/todo`, cards for `people:employee`, `people:team` and `people:leave`.
+- The web app, in French, after the mockups: directory, record, org chart, arrivals and departures, leave, approvals, team calendar, administration.
 
-It is meant to replace: HR tools.
+The employee JSON carries one field beyond the contract, `accountStatus` (`planned`, `active` or null: what Tunako ID last reported for the account).
+
+Not done: custom fields, equipment list from Devices, annual reviews, forms, retention (V2 of the spec).
+
+## Run it locally
+
+You need the platform checkout next to this repository (`../platform`) with its services running:
+
+```sh
+cd ../platform && npm ci && npm run build && npm run stack:services && npm run seed
+cd ../people
+npm install
+npm run build
+npm start                      # http://localhost:5113 (needs Tunako ID on :5100 to sign in)
+npm test                       # integration tests against the running services
+```
+
+`npm run dev` is not provided: `npm run build` once, then restart. For the web alone, `npx vite --config web/vite.config.mts` proxies `/api` to :5113.
+
+## Environment variables
+
+Read by `@tunako/nest`: `TUNAKO_ORG`, `TUNAKO_APPS`, `HOST`, `PORT` (5113), `DATABASE_URL` (default `postgres://postgres@127.0.0.1:5132/people`), `NATS_URL`, `OPENFGA_URL`, `OPENFGA_STORE_NAME`, `OIDC_ISSUER`, `OIDC_JWKS_URL`, `WEB_DIR`, `APP_URL_<APP>`. Own to People: `PEOPLE_LANG` (`fr` default, `en`) for the sentences the server writes itself, `PEOPLE_JOBS=off` to stop the five-minute job (activations, departures, accruals). Tests also read `PLATFORM_DIR` (where `stack/openfga/model.json` is).
 
 ## How it fits in the suite
 
@@ -53,4 +77,4 @@ One person steps forward. Every Tunako app cuts the same rounded plane along the
 
 ## Licence
 
-No licence has been chosen for this repository yet. The Tunako name and logos are not licensed for reuse.
+AGPL-3.0-only, see `LICENSE`. The Tunako name and logos are not licensed for reuse.
