@@ -227,7 +227,7 @@ describe('arrivals, departures and the tracking board', () => {
       endDate: '2026-12-19',
       immediate: false,
       userId: 'lea',
-      successors: { drive: 'manon', crm: 'manon', tasks: 'manon' },
+      successors: { drive: 'manon', crm: 'manon', tasks: 'manon', notes: 'manon' },
     });
     // The same moment again changes nothing.
     await p.post('hana', `/api/employees/${lea.id}/leave`, { endsAt });

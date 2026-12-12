@@ -236,7 +236,15 @@ export class LifecycleService {
   private async withDefaultSuccessors(tx: PoolClient, e: EmployeeRow, named: Record<string, string>) {
     const manager = e.manager_id ? await findEmployee(tx, e.manager_id) : null;
     if (!manager?.user_id) return named;
-    return { drive: manager.user_id, crm: manager.user_id, tasks: manager.user_id, ...named };
+    // `notes` too: Notes hands the leaver's wiki pages and the read access to their archived personal space to the
+    // successor of its own name, and without one it can only report that nobody was named.
+    return {
+      drive: manager.user_id,
+      crm: manager.user_id,
+      tasks: manager.user_id,
+      notes: manager.user_id,
+      ...named,
+    };
   }
 
   /**
