@@ -9,6 +9,7 @@ export const ENDS = new Set<string>(['intern', 'contractor', 'guest']);
 export interface EmployeeRow {
   id: string;
   user_id: string | null;
+  account_status: 'planned' | 'active' | null;
   status: EmployeeStatus;
   name: string;
   email: string | null;
@@ -55,7 +56,7 @@ export interface EmployeeRow {
 
 // Every column but the photo bytes, plus the team ids in order (the primary team first).
 export const EMPLOYEE_SELECT = `
-  SELECT e.id, e.user_id, e.status, e.name, e.email, e.phone, e.job_title, e.type, e.manager_id, e.site_id,
+  SELECT e.id, e.user_id, e.account_status, e.status, e.name, e.email, e.phone, e.job_title, e.type, e.manager_id, e.site_id,
     e.contract_type, e.start_date, e.probation_end_date, e.end_date, e.ends_at, e.departure_reason,
     e.departure_immediate, e.departure_successors, e.emergency_contact, e.personal_address, e.needs_computer, e.sponsor_id,
     e.job_template_id, e.probation, e.contract_document, e.welcome_folder_urn, e.hr_folder_urn,

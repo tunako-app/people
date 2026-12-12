@@ -184,7 +184,7 @@ export function ImportPage() {
               type="button"
               className="tk-btn"
               onClick={async () => {
-                const t = await people.send<string>('GET', '/api/imports/csv-template');
+                const t = await people.text('/api/imports/csv-template');
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv' }));
                 a.download = 'modele-people.csv';

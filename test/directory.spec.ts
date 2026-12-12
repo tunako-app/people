@@ -142,7 +142,7 @@ describe('teams, sites, guests, roles, the card and the To do list', () => {
       // The sponsor is reminded a week before.
       p.clock.freeze('2026-12-12T08:00:00Z');
       const reminder = (await p.get('manon', '/api/todo')).body.items.find((i: any) => i.urn === g.urn);
-      expect(reminder.title).toContain('2026-12-18');
+      expect(reminder.title).toContain('18 décembre 2026');
       expect((await p.get('zoe', '/api/todo')).body.items.some((i: any) => i.urn === g.urn)).toBe(false);
 
       // The end date comes: People records the departure, ID has already expired the account by itself.

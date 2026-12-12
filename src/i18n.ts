@@ -2,10 +2,24 @@
 // of the suite; an `Accept-Language: en` asks for English. Everything else on screen is the web's.
 export type Lang = 'fr' | 'en';
 
+/** A calendar day as a person reads it ("4 janvier 2027"), never the ISO form. UTC so the day never shifts. */
+export function day(lang: Lang, iso: string): string {
+  const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(d);
+}
+
 const TEXT = {
   approveLeave: {
-    fr: (name: string, from: string, to: string) => `Valider le congé de ${name}, du ${from} au ${to}`,
-    en: (name: string, from: string, to: string) => `Approve ${name}'s leave, ${from} to ${to}`,
+    fr: (name: string, from: string, to: string) =>
+      `Valider le congé de ${name}, du ${day('fr', from)} au ${day('fr', to)}`,
+    en: (name: string, from: string, to: string) =>
+      `Approve ${name}'s leave, ${day('en', from)} to ${day('en', to)}`,
   },
   approve: { fr: 'Approuver', en: 'Approve' },
   refuse: { fr: 'Refuser', en: 'Refuse' },
@@ -16,12 +30,12 @@ const TEXT = {
     en: (name: string) => `Approve ${name}'s leave correction`,
   },
   probation: {
-    fr: (name: string, day: string) => `Bilan de période d'essai de ${name}, fin le ${day}`,
-    en: (name: string, day: string) => `Probation review for ${name}, ends ${day}`,
+    fr: (name: string, d: string) => `Bilan de période d'essai de ${name}, fin le ${day('fr', d)}`,
+    en: (name: string, d: string) => `Probation review for ${name}, ends ${day('en', d)}`,
   },
   guestEnds: {
-    fr: (name: string, day: string) => `Le compte de ${name} expire le ${day}`,
-    en: (name: string, day: string) => `${name}'s account expires on ${day}`,
+    fr: (name: string, d: string) => `Le compte de ${name} expire le ${day('fr', d)}`,
+    en: (name: string, d: string) => `${name}'s account expires on ${day('en', d)}`,
   },
   immediateDeparture: {
     fr: (name: string) => `Départ immédiat de ${name}`,
@@ -32,8 +46,8 @@ const TEXT = {
   cardLeave: { fr: 'Demande de congé', en: 'Leave request' },
   members: { fr: (n: number) => `${n} personnes`, en: (n: number) => `${n} people` },
   leaveBetween: {
-    fr: (from: string, to: string) => `Du ${from} au ${to}`,
-    en: (from: string, to: string) => `${from} to ${to}`,
+    fr: (from: string, to: string) => `Du ${day('fr', from)} au ${day('fr', to)}`,
+    en: (from: string, to: string) => `${day('en', from)} to ${day('en', to)}`,
   },
   dep_id: {
     fr: 'Désactiver le compte ID et révoquer les sessions',

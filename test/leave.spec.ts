@@ -192,6 +192,9 @@ describe('leave', () => {
 
     const todo = (await p.get('manon', '/api/todo')).body;
     const item = todo.items.find((i: any) => i.urn === sent.body.urn);
+    // The dates in the title are read by a person: French words, never the ISO form.
+    expect(item.title).toContain('du 21 décembre 2026 au 24 décembre 2026');
+    expect(item.title).not.toMatch(/\d{4}-\d{2}-\d{2}/);
     expect(item.actions.map((a: any) => [a.id, a.method, a.path])).toEqual([
       ['approve', 'POST', `/api/leave-requests/${id}/approve`],
       ['refuse', 'POST', `/api/leave-requests/${id}/refuse`],
@@ -407,6 +410,14 @@ describe('leave', () => {
     p.clock.freeze('2027-07-15T10:00:00Z');
     expect((await balance('karim', karim.id)).accrued).toBe(2.5);
     p.clock.freeze('2026-12-11T10:00:00Z');
+  });
+
+  it('delivers the generic leave types in French', async () => {
+    const added = await p.post('hana', '/api/leave-types/defaults', { ruleSet: 'generic' });
+    expect(added.status).toBe(200);
+    const names = added.body.filter((t: any) => t.ruleSet === 'generic').map((t: any) => t.name);
+    expect(names).toEqual(expect.arrayContaining(['Congés annuels', 'Congé maladie', 'Congé sans solde']));
+    expect(names.join(' ')).not.toMatch(/leave/i);
   });
 
   it('carries days over up to the cap of a generic rule', async () => {

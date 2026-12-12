@@ -33,6 +33,8 @@ export class EmployeeViews {
       urn: this.urns.employee(e.id),
       status: e.status,
       userId: e.user_id,
+      // What ID last reported for the account (null: none yet). Not in the contract yet, see the README.
+      accountStatus: e.account_status,
       name: e.name,
       photoUrl: this.photoUrl(e),
     };

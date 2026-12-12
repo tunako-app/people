@@ -1,6 +1,41 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { hire, seedDirectory, startPeople, type TestPeople, waitFor } from './helpers';
 
+describe('the account status of an arrival', () => {
+  it('follows what Tunako ID reported: planned on creation, active once enabled', async () => {
+    const p = await startPeople();
+    try {
+      await p.seedOrg(['hana'], { hr: ['hana'] });
+      const dir = await seedDirectory(p);
+      const em = await hire(
+        p,
+        {
+          name: 'Ines Compte',
+          email: 'ines@example.com',
+          jobTitle: 'Clerk',
+          teamUrns: [dir.gestion.urn],
+          startDate: '2027-03-01',
+        },
+        'ines',
+      );
+      const listed = async () =>
+        (await p.get('hana', '/api/arrivals?from=2027-03-01&to=2027-03-01')).body.find(
+          (e: any) => e.id === em.id,
+        );
+      expect(await listed()).toMatchObject({ status: 'validated', accountStatus: 'planned' });
+      await p.publish('app.tunako.id.user.enabled', 'urn:tunako:acme:id:user:ines', {
+        userUrn: 'urn:tunako:acme:id:user:ines',
+        userId: 'ines',
+        refs: [],
+      });
+      await p.drained();
+      expect(await listed()).toMatchObject({ accountStatus: 'active' });
+    } finally {
+      await p.stop();
+    }
+  });
+});
+
 describe('arrivals, departures and the tracking board', () => {
   let p: TestPeople;
   let dir: Awaited<ReturnType<typeof seedDirectory>>;

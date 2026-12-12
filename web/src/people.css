@@ -15,6 +15,9 @@
   overflow-x: auto;
 }
 .pp-appbar__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font: 600 20px / 28px var(--font-sans);
   color: var(--foreground);
   text-decoration: none;
@@ -846,4 +849,10 @@ a.tk-btn {
 .pp-node {
   min-width: 190px;
   max-width: 230px;
+}
+
+.pp-appname {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }

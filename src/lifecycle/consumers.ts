@@ -32,6 +32,7 @@ export class InboundConsumers implements OnModuleInit {
       durable: INBOUND_DURABLE,
       subjects: [
         'app.tunako.id.user.created',
+        'app.tunako.id.user.enabled',
         `${prefix}.*.lifecycle.reported`,
         'app.tunako.vault.rotation.requested',
         'app.tunako.vault.secret.rotated',
@@ -45,6 +46,7 @@ export class InboundConsumers implements OnModuleInit {
   async handle(event: TunakoEvent, tx: PoolClient): Promise<void> {
     const type = event.type;
     if (type === 'app.tunako.id.user.created') return this.userCreated(event.data as never, tx);
+    if (type === 'app.tunako.id.user.enabled') return this.userEnabled(event.data as never, tx);
     if (type.endsWith('.lifecycle.reported'))
       return this.lifecycleReported(type.split('.')[2], event.data as never, tx);
     if (type === 'app.tunako.vault.rotation.requested')
@@ -62,13 +64,18 @@ export class InboundConsumers implements OnModuleInit {
   }
 
   /** The account exists: the record learns its user, and the OpenFGA tuples that name the person and their reports' manager follow. */
-  private async userCreated(d: { employeeUrn?: string | null; userId: string }, tx: PoolClient) {
+  private async userCreated(
+    d: { employeeUrn?: string | null; userId: string; status?: 'planned' | 'active' },
+    tx: PoolClient,
+  ) {
     if (!d.employeeUrn) return;
     const e = await findByUrn(tx, d.employeeUrn);
     if (!e) return;
     const { rowCount } = await tx.query(
-      'UPDATE employees SET user_id = $2, updated_at = now() WHERE id = $1 AND (user_id IS NULL OR user_id = $2)',
-      [e.id, d.userId],
+      `UPDATE employees SET user_id = $2, updated_at = now(),
+         account_status = CASE WHEN account_status = 'active' THEN 'active' ELSE $3 END
+       WHERE id = $1 AND (user_id IS NULL OR user_id = $2)`,
+      [e.id, d.userId, d.status ?? 'planned'],
     );
     if (!rowCount) return this.log.warn(`${d.employeeUrn} already has another user: ignored`);
     const { rows: reports } = await tx.query<{ id: string }>(
@@ -84,6 +91,13 @@ export class InboundConsumers implements OnModuleInit {
     await this.access.write([
       ...this.access.employeeTuples({ id: e.id, user_id: d.userId }, boss?.rows[0]?.user_id ?? null),
       ...reports.map((r) => ({ user: `user:${d.userId}`, relation: 'manager', object: `employee:${r.id}` })),
+    ]);
+  }
+
+  /** ID enabled the account (the start date came): the arrivals list shows it active. */
+  private async userEnabled(d: { userId: string }, tx: PoolClient) {
+    await tx.query("UPDATE employees SET account_status = 'active', updated_at = now() WHERE user_id = $1", [
+      d.userId,
     ]);
   }
 

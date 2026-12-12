@@ -1,6 +1,15 @@
-import { TunakoBar } from '@tunako/react';
+import { AppMark, type CreateAction, TunakoBar } from '@tunako/react';
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useParams } from 'react-router';
+import {
+  BrowserRouter,
+  Link,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useParams,
+} from 'react-router';
 import { useCaps, usePeople } from './lib';
 import { AdminLog, AdminSettings, AdminTeams, ImportPage } from './pages/admin';
 import { Directory, EmployeePage, OrgChart } from './pages/directory';
@@ -21,6 +30,7 @@ function Header() {
   return (
     <div className="pp-appbar">
       <Link to="/" className="pp-appbar__name">
+        <AppMark app="people" size={28} />
         People
       </Link>
       <nav aria-label="People">
@@ -55,11 +65,27 @@ function Reference() {
   return target ? <Navigate to={target} replace /> : <p className="pp-empty">Ouverture…</p>;
 }
 
+// Where Home and ID really serve what the bar links to (their routes, not the kit's defaults).
+const PATHS = { profile: '/account/profile' };
+
+/** The "Nouveau" menu: the two things a person starts here. HR only for an arrival, like the page itself. */
+function Bar() {
+  const nav = useNavigate();
+  const caps = useCaps();
+  const create: CreateAction[] = [
+    { app: 'people', label: 'Demande de congé', onSelect: () => nav('/leave') },
+    ...(caps.hr
+      ? [{ app: 'people', label: 'Arrivée', onSelect: () => nav('/movements/new') } as CreateAction]
+      : []),
+  ];
+  return <TunakoBar create={create} paths={PATHS} />;
+}
+
 export function App() {
   return (
     <BrowserRouter>
       <div className="tk-page pp-shell">
-        <TunakoBar />
+        <Bar />
         <Header />
         <main className="pp-main" id="main">
           <Routes>

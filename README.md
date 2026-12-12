@@ -19,6 +19,8 @@ The MVP of the spec, against `openapi/people.yaml` of the platform:
 - Roles (HR, DPO, director), visibility settings, access log, `/api/todo`, cards for `people:employee`, `people:team` and `people:leave`.
 - The web app, in French, after the mockups: directory, record, org chart, arrivals and departures, leave, approvals, team calendar, administration.
 
+The employee JSON carries one field beyond the contract, `accountStatus` (`planned`, `active` or null: what Tunako ID last reported for the account).
+
 Not done: custom fields, equipment list from Devices, annual reviews, forms, retention (V2 of the spec).
 
 ## Run it locally

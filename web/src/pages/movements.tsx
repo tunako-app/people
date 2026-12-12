@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
   APP_LABEL,
+  AppName,
   Avatar,
+  accountLabel,
   addDays,
   type ChecklistItem,
   Crumbs,
@@ -158,8 +160,12 @@ export function Movements() {
               </div>
               <div style={{ textAlign: 'right' }}>
                 <div>{e.startDate ? fmtDay(e.startDate) : ''}</div>
-                <Pill tone={e.status === 'draft' ? 'neutral' : 'info'}>
-                  {e.status === 'draft' ? 'Brouillon' : 'Compte planifié'}
+                <Pill
+                  tone={
+                    e.status === 'draft' ? 'neutral' : accountLabel(e) === 'Compte actif' ? 'success' : 'info'
+                  }
+                >
+                  {accountLabel(e)}
                 </Pill>
               </div>
             </div>
@@ -536,7 +542,7 @@ export function NewArrival() {
                 .map(([app, tag, text]) => (
                   <div className="pp-line" key={app}>
                     <div className="pp-line__main">
-                      <strong>{APP_LABEL[app]}</strong>
+                      <AppName app={app} />
                       <span>{text}</span>
                     </div>
                     <Pill tone="info">{tag}</Pill>
@@ -676,7 +682,7 @@ export function ArrivalTracking() {
                   return (
                     <tr key={s.app}>
                       <td>
-                        <strong>{APP_LABEL[s.app] ?? s.app}</strong>
+                        <AppName app={s.app} />
                       </td>
                       <td>
                         {s.status === 'failed'

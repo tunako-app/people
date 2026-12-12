@@ -156,7 +156,7 @@ const FR_DEFAULTS: Array<Omit<LeaveTypeRow, 'id' | 'rule_set'>> = [
 const GENERIC_DEFAULTS: typeof FR_DEFAULTS = [
   {
     code: 'generic:yearly',
-    name: 'Annual leave',
+    name: 'Congés annuels',
     unit: 'day',
     counting: 'mon-fri',
     requires_proof: false,
@@ -175,7 +175,7 @@ const GENERIC_DEFAULTS: typeof FR_DEFAULTS = [
   },
   {
     code: 'generic:sick',
-    name: 'Sick leave',
+    name: 'Congé maladie',
     unit: 'day',
     counting: 'mon-fri',
     requires_proof: true,
@@ -184,7 +184,7 @@ const GENERIC_DEFAULTS: typeof FR_DEFAULTS = [
   },
   {
     code: 'generic:unpaid',
-    name: 'Unpaid leave',
+    name: 'Congé sans solde',
     unit: 'day',
     counting: 'mon-fri',
     requires_proof: false,

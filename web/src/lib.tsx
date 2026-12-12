@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ApiError, useApi } from '@tunako/react';
+import { isAppId } from '@tunako/contracts/apps';
+import { ApiError, AppMark, useApi, useIsAdmin } from '@tunako/react';
 import { type ReactNode, useMemo } from 'react';
 import { Link } from 'react-router';
 
@@ -10,6 +11,7 @@ export interface Employee {
   urn: string;
   status: 'draft' | 'validated' | 'active' | 'left';
   userId?: string | null;
+  accountStatus?: 'planned' | 'active' | null;
   name: string;
   photoUrl?: string | null;
   email?: string | null;
@@ -143,24 +145,35 @@ export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export function usePeople() {
   const api = useApi('people');
   return useMemo(() => {
+    /** JSON in, JSON out through the kit's verbs; a raw string body (the CSV import) goes through `request`. */
     async function send<T>(
       method: Method,
       path: string,
       body?: unknown,
       headers?: Record<string, string>,
     ): Promise<T> {
-      const res = await api.request(path, {
-        method,
-        headers,
-        body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
-      });
-      const text = await res.text();
-      const parsed =
-        text && (res.headers.get('content-type') ?? '').includes('json') ? JSON.parse(text) : text;
-      if (!res.ok) throw new ApiError(res.status, parsed);
-      return parsed as T;
+      if (typeof body === 'string') {
+        const res = await api.request(path, { method, headers, body });
+        const text = await res.text();
+        const parsed =
+          text && (res.headers.get('content-type') ?? '').includes('json') ? JSON.parse(text) : text;
+        if (!res.ok) throw new ApiError(res.status, parsed);
+        return parsed as T;
+      }
+      if (method === 'GET') return api.get<T>(path);
+      if (method === 'POST') return api.post<T>(path, body);
+      if (method === 'PUT') return api.put<T>(path, body);
+      if (method === 'PATCH') return api.patch<T>(path, body);
+      return api.del<T>(path);
     }
-    return { send, text: (path: string) => send<string>('GET', path) };
+    /** A text answer (CSV exports and templates). */
+    async function text(path: string): Promise<string> {
+      const res = await api.request(path);
+      const out = await res.text();
+      if (!res.ok) throw new ApiError(res.status, out);
+      return out;
+    }
+    return { send, text };
   }, [api]);
 }
 
@@ -220,9 +233,11 @@ export function useCaps() {
     },
     staleTime: 300_000,
   });
-  const hr = useQuery(probe('/api/settings/roles'));
-  const log = useQuery(probe('/api/access-log?limit=1'));
-  return { hr: hr.data === true, log: log.data === true };
+  // An admin token says it on its own claim (no request); HR and the DPO are roles only People knows.
+  const admin = useIsAdmin();
+  const hr = useQuery({ ...probe('/api/settings/roles'), enabled: !admin });
+  const log = useQuery({ ...probe('/api/access-log?limit=1'), enabled: !admin });
+  return { hr: admin || hr.data === true, log: admin || log.data === true };
 }
 
 export const useMe = () => useGet<Employee>('/api/me/employee');
@@ -286,6 +301,12 @@ export const LEAVE_STATUS: Record<string, [string, Tone]> = {
   cancelled: ['Annulé', 'neutral'],
   correction_pending: ['Correction à valider', 'warning'],
 };
+/** The account pill of the arrivals list: what ID reported, or the start of the record when ID says nothing. */
+export function accountLabel(e: Pick<Employee, 'status' | 'accountStatus'>): string {
+  if (e.status === 'draft') return 'Brouillon';
+  if (e.accountStatus === 'active' || e.status === 'active') return 'Compte actif';
+  return e.accountStatus === 'planned' ? 'Compte planifié' : 'Compte en attente';
+}
 export const APP_LABEL: Record<string, string> = {
   id: 'ID',
   mail: 'Mail',
@@ -301,6 +322,16 @@ export const APP_LABEL: Record<string, string> = {
 };
 
 // ---- small pieces, in the look of the mockups ----
+
+/** An app named in a list: its mark, then its name. */
+export function AppName({ app }: { app: string }) {
+  return (
+    <span className="pp-appname">
+      {isAppId(app) ? <AppMark app={app} size={20} /> : null}
+      <strong>{APP_LABEL[app] ?? app}</strong>
+    </span>
+  );
+}
 
 export type Tone = 'success' | 'warning' | 'info' | 'danger' | 'neutral';
 
