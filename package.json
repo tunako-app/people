@@ -12,7 +12,7 @@
     "node": ">=22.22"
   },
   "scripts": {
-    "icon": "cp node_modules/@tunako/ui/dist/marks/people-icon.svg web/public/people-icon.svg",
+    "icon": "mkdir -p web/public && cp node_modules/@tunako/ui/dist/marks/people-icon.svg web/public/people-icon.svg",
     "build": "npm run icon && tsc -p tsconfig.build.json && vite build --config web/vite.config.mts",
     "build:server": "tsc -p tsconfig.build.json",
     "start": "node dist/main.js",
