@@ -12,20 +12,10 @@ import { addDays, type Body, bad, date, dayInZone, newId, oneOf, type Queryable,
 
 export type Phase = 'arrival' | 'departure';
 
-// The apps that take part, in the order of the board. Devices only when a computer was asked for.
-const ARRIVAL_APPS = [
-  'id',
-  'mail',
-  'chat',
-  'drive',
-  'notes',
-  'tasks',
-  'sign',
-  'vault',
-  'expenses',
-  'devices',
-  'crm',
-];
+// The apps that take part, in the order of the board. Devices only when a computer was asked for. Sign takes no
+// part (it has nothing to prepare for a person: it would stay "pending" for ever). Docs reports only when it has
+// onboarding templates to copy, so it is not awaited: its report still shows when it comes.
+const ARRIVAL_APPS = ['id', 'mail', 'chat', 'drive', 'notes', 'tasks', 'vault', 'expenses', 'devices', 'crm'];
 const DEPARTURE_APPS = ['id', 'mail', 'chat', 'drive', 'tasks', 'crm', 'expenses', 'vault', 'devices'];
 
 // Who does a departure line: the manager for what is theirs to hand over, IT for accounts and hardware.
