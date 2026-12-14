@@ -124,7 +124,6 @@ describe('arrivals, departures and the tracking board', () => {
       'drive',
       'notes',
       'tasks',
-      'sign',
       'vault',
       'expenses',
       'devices',

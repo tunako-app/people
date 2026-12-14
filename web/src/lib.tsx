@@ -315,6 +315,7 @@ export const APP_LABEL: Record<string, string> = {
   notes: 'Notes',
   tasks: 'Tasks',
   sign: 'Sign',
+  docs: 'Docs',
   vault: 'Vault',
   expenses: 'Expenses',
   devices: 'Devices',
