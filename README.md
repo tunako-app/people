@@ -42,6 +42,12 @@ npm test                       # integration tests against the running services
 
 Read by `@tunako/nest`: `TUNAKO_ORG`, `TUNAKO_APPS`, `HOST`, `PORT` (5113), `DATABASE_URL` (default `postgres://postgres@127.0.0.1:5132/people`), `NATS_URL`, `OPENFGA_URL`, `OPENFGA_STORE_NAME`, `OIDC_ISSUER`, `OIDC_JWKS_URL`, `WEB_DIR`, `APP_URL_<APP>`. Own to People: `PEOPLE_LANG` (`fr` default, `en`) for the sentences the server writes itself, `PEOPLE_JOBS=off` to stop the five-minute job (activations, departures, accruals). Tests also read `PLATFORM_DIR` (where `stack/openfga/model.json` is).
 
+## Image
+
+Pushing a tag `v*` (for example `git tag v2026.12.1 && git push origin v2026.12.1`) runs `.github/workflows/release.yml`,
+which publishes `ghcr.io/tunako-app/people:<version>` and `:latest` for `linux/amd64` and `linux/arm64`, with a provenance
+attestation. The image listens on port 5113.
+
 ## How it fits in the suite
 
 - One account for every app, through [Tunako ID](https://github.com/tunako-app/id).
